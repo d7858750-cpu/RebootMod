@@ -76,7 +76,6 @@ public class Fx {
             }
             case 3 -> sound(l, to, SoundEvents.BEACON_ACTIVATE, 1.8f);
             case 5 -> {
-                shield(l, to);
                 sound(l, to, SoundEvents.BEACON_ACTIVATE, 0.6f);
             }
             default -> {

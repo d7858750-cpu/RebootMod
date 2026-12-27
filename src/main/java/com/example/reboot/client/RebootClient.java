@@ -16,6 +16,7 @@ public class RebootClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         CyberArmor.init();
+        Dome.init();
         EntityRendererRegistry.register(Reboot.PHANTOM, PhantomRenderer::new);
         KeyMapping key = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.reboot.phantom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.reboot"));

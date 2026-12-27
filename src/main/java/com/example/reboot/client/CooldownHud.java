@@ -30,6 +30,7 @@ public class CooldownHud {
         ClientPlayNetworking.registerGlobalReceiver(CooldownSync.TYPE, (payload, context) -> {
             left[payload.id()] = total[payload.id()] = payload.ticks();
             flash = 12;
+            if (payload.id() == 5) Dome.start();
             flashColor = payload.id() == 5 ? 0x9030FF : 0x2090FF;
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {

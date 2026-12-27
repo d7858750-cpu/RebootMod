@@ -119,7 +119,6 @@ public class Abilities {
             m.setDeltaMovement(away.x, 0.25, away.z);
             m.hurtMarked = true;
         }
-        if (now % 4 == 0) Fx.shield(p.serverLevel(), p.position());
     }
 
     private static boolean lag(ServerPlayer p) {
