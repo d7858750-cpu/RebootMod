@@ -25,6 +25,7 @@ public class RebootClient implements ClientModInitializer {
             keys[i] = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                     "key.reboot." + names[i], InputConstants.Type.KEYSYM, codes[i], "category.reboot"));
         }
+        CooldownHud.init(new KeyMapping[]{key, keys[0], keys[1], keys[2], keys[3]});
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             for (int i = 0; i < 4; i++) {
                 while (keys[i].consumeClick()) {

@@ -34,6 +34,7 @@ public class Reboot implements ModInitializer {
     public void onInitialize() {
         Abilities.init();
         FabricDefaultAttributeRegistry.register(PHANTOM, PhantomEntity.createMobAttributes());
+        PayloadTypeRegistry.playS2C().register(CooldownSync.TYPE, CooldownSync.CODEC);
         PayloadTypeRegistry.playC2S().register(CastPhantom.TYPE, CastPhantom.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(CastPhantom.TYPE,
                 (payload, context) -> cast(context.player()));
@@ -61,5 +62,6 @@ public class Reboot implements ModInitializer {
         player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, DURATION, 0, false, false, true));
         player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, DURATION, 1, false, false, true));
         READY_AT.put(player.getUUID(), now + COOLDOWN);
+        Fx.used(player, 4, player.position(), COOLDOWN);
     }
 }

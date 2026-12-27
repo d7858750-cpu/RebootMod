@@ -47,6 +47,7 @@ public class PhantomEntity extends PathfinderMob {
                 m -> m instanceof Enemy);
         if (tickCount >= Reboot.DURATION) {
             enemies.forEach(m -> { if (m.getTarget() == this) m.setTarget(null); });
+            Fx.burst((net.minecraft.server.level.ServerLevel) level(), position());
             discard();
         } else {
             enemies.forEach(m -> m.setTarget(this));

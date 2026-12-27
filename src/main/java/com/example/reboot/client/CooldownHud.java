@@ -1,0 +1,88 @@
+package com.example.reboot.client;
+
+import com.example.reboot.CooldownSync;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import java.util.Arrays;
+
+public class CooldownHud {
+    private static final int[] left = new int[5];
+    private static final int[] total = new int[5];
+    private static final String[] NAMES = {"lag", "rollback", "glitch", "hack", "phantom"};
+    private static final int[] ORDER = {4, 0, 1, 2, 3};
+    private static int flash;
+
+    // keys идут в порядке ORDER: Фантом, Лаг, Откат, Глитч, Взлом
+    public static void init(KeyMapping[] keys) {
+        ClientPlayNetworking.registerGlobalReceiver(CooldownSync.TYPE, (payload, context) -> {
+            left[payload.id()] = total[payload.id()] = payload.ticks();
+            flash = 12;
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.isPaused()) return;
+            for (int i = 0; i < left.length; i++) if (left[i] > 0) left[i]--;
+            if (flash > 0) flash--;
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            Arrays.fill(left, 0);
+            flash = 0;
+        });
+        HudRenderCallback.EVENT.register((g, delta) -> draw(g, keys));
+    }
+
+    private static void draw(GuiGraphics g, KeyMapping[] keys) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options.hideGui || mc.player == null) return;
+
+        // синяя вспышка по краям экрана при использовании
+        int w = g.guiWidth(), h = g.guiHeight();
+        for (int i = 0; flash > 0 && i < 4; i++) {
+            int color = (flash * (4 - i) * 3) << 24 | 0x2090FF;
+            int a = i * 3, b = a + 3;
+            g.fill(a, a, w - a, b, color);
+            g.fill(a, h - b, w - a, h - a, color);
+            g.fill(a, b, b, h - b, color);
+            g.fill(w - b, b, w - a, h - b, color);
+        }
+
+        int x = w - 98, y = h / 2 - 60;
+        for (int row = 0; row < 5; row++, y += 24) {
+            int id = ORDER[row];
+            boolean ready = left[id] == 0;
+            panel(g, x, y, 94, 21, 0x780A1426, ready ? 0xFF46D7FF : 0xFF246096);
+            panel(g, x + 3, y + 3, 15, 15, 0x6E0E203A, 0xFF183A60);
+            String key = keys[row].getTranslatedKeyMessage().getString();
+            g.drawCenteredString(mc.font, key.length() > 2 ? key.substring(0, 2) : key, x + 11, y + 7, 0xFF46D7FF);
+            g.drawString(mc.font, Component.translatable("key.reboot." + NAMES[id]), x + 22, y + 5,
+                    ready ? 0xFFCDF3FF : 0xFF5A86B0);
+            if (!ready) {
+                String sec = String.valueOf((left[id] + 19) / 20);
+                g.drawString(mc.font, sec, x + 90 - mc.font.width(sec), y + 5, 0xFF46D7FF);
+            }
+            int bar = ready ? 68 : 68 * (total[id] - left[id]) / total[id];
+            g.fill(x + 22, y + 16, x + 90, y + 18, 0xFF0E203A);
+            g.fill(x + 22, y + 16, x + 22 + bar, y + 18, ready ? 0xFF46D7FF : 0xFF2058B0);
+        }
+    }
+
+    // панель со срезанными углами, как в ресурспаке
+    private static void panel(GuiGraphics g, int x, int y, int w, int h, int fill, int line) {
+        g.fill(x + 2, y + 1, x + w - 2, y + h - 1, fill);
+        g.fill(x + 1, y + 2, x + 2, y + h - 2, fill);
+        g.fill(x + w - 2, y + 2, x + w - 1, y + h - 2, fill);
+        g.fill(x + 2, y, x + w - 2, y + 1, line);
+        g.fill(x + 2, y + h - 1, x + w - 2, y + h, line);
+        g.fill(x, y + 2, x + 1, y + h - 2, line);
+        g.fill(x + w - 1, y + 2, x + w, y + h - 2, line);
+        g.fill(x + 1, y + 1, x + 2, y + 2, line);
+        g.fill(x + w - 2, y + 1, x + w - 1, y + 2, line);
+        g.fill(x + 1, y + h - 2, x + 2, y + h - 1, line);
+        g.fill(x + w - 2, y + h - 2, x + w - 1, y + h - 1, line);
+    }
+}

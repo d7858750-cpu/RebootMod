@@ -75,14 +75,17 @@ public class Abilities {
             p.displayClientMessage(Component.translatable("msg.reboot.wait", (left + 19) / 20), true);
             return;
         }
+        Vec3 from = p.position();
         boolean used = switch (id) {
             case LAG -> lag(p);
             case ROLLBACK -> rollback(p);
             case GLITCH -> glitch(p);
             default -> hack(p);
         };
-        if (used) ready[id] = now + COOLDOWN[id];
-        else p.displayClientMessage(Component.translatable("msg.reboot.fail"), true);
+        if (used) {
+            ready[id] = now + COOLDOWN[id];
+            Fx.used(p, id, from, COOLDOWN[id]);
+        } else p.displayClientMessage(Component.translatable("msg.reboot.fail"), true);
     }
 
     private static List<Mob> enemies(Entity center, double radius) {
@@ -92,7 +95,10 @@ public class Abilities {
 
     private static boolean lag(ServerPlayer p) {
         List<Mob> list = enemies(p, 16);
-        list.forEach(m -> m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 4)));
+        list.forEach(m -> {
+            m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 4));
+            Fx.ring(p.serverLevel(), m.position(), 0.7, 1.0);
+        });
         return !list.isEmpty();
     }
 
@@ -134,6 +140,7 @@ public class Abilities {
             if (dot > bestDot && p.hasLineOfSight(m)) { best = m; bestDot = dot; }
         }
         if (best == null) return false;
+        Fx.line(p.serverLevel(), eye.add(0, -0.3, 0), best.getBoundingBox().getCenter());
         best.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200));
         HACKED.put(best.getUUID(), new Hacked(p.serverLevel(), p.level().getGameTime() + 200));
         return true;
@@ -147,6 +154,7 @@ public class Abilities {
             Mob target = enemies(mob, 16).stream()
                     .min(Comparator.comparingDouble(mob::distanceToSqr)).orElse(null);
             mob.setTarget(target);
+            if (h.level().getGameTime() % 5 == 0) Fx.ring(h.level(), mob.position(), 0.6, mob.getBbHeight() + 0.2);
             return false;
         });
     }
