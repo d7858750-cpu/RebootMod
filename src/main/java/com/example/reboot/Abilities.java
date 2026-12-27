@@ -26,8 +26,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.*;
 
 public class Abilities {
-    public static final int LAG = 0, ROLLBACK = 1, GLITCH = 2, HACK = 3;
-    private static final int[] COOLDOWN = {400, 600, 160, 600};
+    public static final int LAG = 0, ROLLBACK = 1, GLITCH = 2, HACK = 3, SHIELD = 5;
+    private static final int[] COOLDOWN = {400, 600, 160, 600, 0, 800};
 
     public record Cast(int id) implements CustomPacketPayload {
         public static final Type<Cast> TYPE =
@@ -44,6 +44,7 @@ public class Abilities {
     private static final Map<UUID, long[]> READY = new HashMap<>();
     private static final Map<UUID, ArrayDeque<Snapshot>> HISTORY = new HashMap<>();
     private static final Map<UUID, Hacked> HACKED = new HashMap<>();
+    private static final Map<UUID, Long> SHIELDS = new HashMap<>();
 
     public static void init() {
         PayloadTypeRegistry.playC2S().register(Cast.TYPE, Cast.CODEC);
@@ -52,9 +53,14 @@ public class Abilities {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             server.getPlayerList().getPlayers().forEach(Abilities::record);
             tickHacked();
+            server.getPlayerList().getPlayers().forEach(Abilities::tickShield);
         });
+        // пока щит активен, урон не проходит
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+                !SHIELDS.containsKey(entity.getUUID())
+                        || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-            READY.clear(); HISTORY.clear(); HACKED.clear();
+            READY.clear(); HISTORY.clear(); HACKED.clear(); SHIELDS.clear();
         });
     }
 
@@ -67,7 +73,7 @@ public class Abilities {
     }
 
     private static void cast(ServerPlayer p, int id) {
-        if (id < 0 || id >= COOLDOWN.length || !p.isAlive() || p.isSpectator()) return;
+        if (id < 0 || id >= COOLDOWN.length || id == 4 || !p.isAlive() || p.isSpectator()) return;
         long now = p.level().getGameTime();
         long[] ready = READY.computeIfAbsent(p.getUUID(), k -> new long[COOLDOWN.length]);
         long left = ready[id] - now;
@@ -80,7 +86,8 @@ public class Abilities {
             case LAG -> lag(p);
             case ROLLBACK -> rollback(p);
             case GLITCH -> glitch(p);
-            default -> hack(p);
+            case HACK -> hack(p);
+            default -> shield(p);
         };
         if (used) {
             ready[id] = now + COOLDOWN[id];
@@ -91,6 +98,28 @@ public class Abilities {
     private static List<Mob> enemies(Entity center, double radius) {
         return center.level().getEntitiesOfClass(Mob.class, center.getBoundingBox().inflate(radius),
                 m -> m instanceof Enemy && m.isAlive() && m != center);
+    }
+
+    private static boolean shield(ServerPlayer p) {
+        if (!Gear.fullTitan(p)) return false;
+        SHIELDS.put(p.getUUID(), p.level().getGameTime() + 120);
+        return true;
+    }
+
+    private static void tickShield(ServerPlayer p) {
+        Long until = SHIELDS.get(p.getUUID());
+        if (until == null) return;
+        long now = p.level().getGameTime();
+        if (now >= until || !p.isAlive() || !Gear.fullTitan(p)) {
+            SHIELDS.remove(p.getUUID());
+            return;
+        }
+        for (Mob m : enemies(p, 2.5)) {
+            Vec3 away = m.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(0.6);
+            m.setDeltaMovement(away.x, 0.25, away.z);
+            m.hurtMarked = true;
+        }
+        if (now % 4 == 0) Fx.shield(p.serverLevel(), p.position());
     }
 
     private static boolean lag(ServerPlayer p) {

@@ -15,6 +15,7 @@ import org.lwjgl.glfw.GLFW;
 public class RebootClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        CyberArmor.init();
         EntityRendererRegistry.register(Reboot.PHANTOM, PhantomRenderer::new);
         KeyMapping key = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.reboot.phantom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.reboot"));
@@ -30,7 +31,16 @@ public class RebootClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggle.consumeClick()) CooldownHud.toggle();
         });
-        CooldownHud.init(new KeyMapping[]{key, keys[0], keys[1], keys[2], keys[3]});
+        KeyMapping shield = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.reboot.shield", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, "category.reboot"));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (shield.consumeClick()) {
+                if (client.player != null && CooldownHud.enabled) {
+                    ClientPlayNetworking.send(new Abilities.Cast(Abilities.SHIELD));
+                }
+            }
+        });
+        CooldownHud.init(new KeyMapping[]{key, keys[0], keys[1], keys[2], keys[3], shield});
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             for (int i = 0; i < 4; i++) {
                 while (keys[i].consumeClick()) {

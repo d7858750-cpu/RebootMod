@@ -12,11 +12,11 @@ import net.minecraft.network.chat.Component;
 import java.util.Arrays;
 
 public class CooldownHud {
-    private static final int[] left = new int[5];
-    private static final int[] total = new int[5];
-    private static final String[] NAMES = {"lag", "rollback", "glitch", "hack", "phantom"};
-    private static final int[] ORDER = {4, 0, 1, 2, 3};
-    private static int flash;
+    private static final int[] left = new int[6];
+    private static final int[] total = new int[6];
+    private static final String[] NAMES = {"lag", "rollback", "glitch", "hack", "phantom", "shield"};
+    private static final int[] ORDER = {4, 0, 1, 2, 3, 5};
+    private static int flash, flashColor = 0x2090FF;
     public static boolean enabled = true;
     private static int anim = 8, notice;
 
@@ -30,6 +30,7 @@ public class CooldownHud {
         ClientPlayNetworking.registerGlobalReceiver(CooldownSync.TYPE, (payload, context) -> {
             left[payload.id()] = total[payload.id()] = payload.ticks();
             flash = 12;
+            flashColor = payload.id() == 5 ? 0x9030FF : 0x2090FF;
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.isPaused()) return;
@@ -52,7 +53,7 @@ public class CooldownHud {
         // синяя вспышка по краям экрана при использовании
         int w = g.guiWidth(), h = g.guiHeight();
         for (int i = 0; flash > 0 && i < 4; i++) {
-            int color = (flash * (4 - i) * 3) << 24 | 0x2090FF;
+            int color = (flash * (4 - i) * 3) << 24 | flashColor;
             int a = i * 3, b = a + 3;
             g.fill(a, a, w - a, b, color);
             g.fill(a, h - b, w - a, h - a, color);
@@ -73,22 +74,24 @@ public class CooldownHud {
         if (t <= 0f) return;
         float ease = t * t * (3 - 2 * t);
         int x = w - 98 + Math.round((1 - ease) * 100), y = h / 2 - 60;
-        for (int row = 0; row < 5; row++, y += 24) {
+        for (int row = 0; row < (com.example.reboot.Gear.fullTitan(mc.player) ? 6 : 5); row++, y += 24) {
             int id = ORDER[row];
             boolean ready = left[id] == 0;
-            panel(g, x, y, 94, 21, 0x780A1426, ready ? 0xFF46D7FF : 0xFF246096);
+            boolean violet = id == 5;
+            int main = violet ? 0xFFB050FF : 0xFF46D7FF, dim = violet ? 0xFF5A2890 : 0xFF246096;
+            panel(g, x, y, 94, 21, 0x780A1426, ready ? main : dim);
             panel(g, x + 3, y + 3, 15, 15, 0x6E0E203A, 0xFF183A60);
             String key = keys[row].getTranslatedKeyMessage().getString();
-            g.drawCenteredString(mc.font, key.length() > 2 ? key.substring(0, 2) : key, x + 11, y + 7, 0xFF46D7FF);
+            g.drawCenteredString(mc.font, key.length() > 2 ? key.substring(0, 2) : key, x + 11, y + 7, main);
             g.drawString(mc.font, Component.translatable("key.reboot." + NAMES[id]), x + 22, y + 5,
-                    ready ? 0xFFCDF3FF : 0xFF5A86B0);
+                    ready ? (violet ? 0xFFE6CCFF : 0xFFCDF3FF) : (violet ? 0xFF8A64B0 : 0xFF5A86B0));
             if (!ready) {
                 String sec = String.valueOf((left[id] + 19) / 20);
-                g.drawString(mc.font, sec, x + 90 - mc.font.width(sec), y + 5, 0xFF46D7FF);
+                g.drawString(mc.font, sec, x + 90 - mc.font.width(sec), y + 5, main);
             }
             int bar = ready ? 68 : 68 * (total[id] - left[id]) / total[id];
             g.fill(x + 22, y + 16, x + 90, y + 18, 0xFF0E203A);
-            g.fill(x + 22, y + 16, x + 22 + bar, y + 18, ready ? 0xFF46D7FF : 0xFF2058B0);
+            g.fill(x + 22, y + 16, x + 22 + bar, y + 18, ready ? main : (violet ? 0xFF7030C0 : 0xFF2058B0));
         }
     }
 

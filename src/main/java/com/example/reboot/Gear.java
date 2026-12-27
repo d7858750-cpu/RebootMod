@@ -20,8 +20,13 @@ import net.minecraft.world.item.crafting.Ingredient;
 import java.util.*;
 
 public class Gear {
-    public static Item GLASSES, CHEST, LEGS, BOOTS;
+    public static Item GLASSES, CHEST, LEGS, BOOTS, T_HELMET, T_CHEST, T_LEGS, T_BOOTS;
     private static final Map<UUID, Long> SHOCKED = new HashMap<>();
+
+    public static boolean fullTitan(LivingEntity e) {
+        return e.getItemBySlot(EquipmentSlot.HEAD).is(T_HELMET) && e.getItemBySlot(EquipmentSlot.CHEST).is(T_CHEST)
+                && e.getItemBySlot(EquipmentSlot.LEGS).is(T_LEGS) && e.getItemBySlot(EquipmentSlot.FEET).is(T_BOOTS);
+    }
 
     private static ResourceLocation id(String name) {
         return ResourceLocation.fromNamespaceAndPath(Reboot.ID, name);
@@ -47,11 +52,18 @@ public class Gear {
         CHEST = item("cyber_chestplate", cyber, ArmorItem.Type.CHESTPLATE);
         LEGS = item("cyber_leggings", cyber, ArmorItem.Type.LEGGINGS);
         BOOTS = item("cyber_boots", cyber, ArmorItem.Type.BOOTS);
+        Holder<ArmorMaterial> titan = material("titan");
+        T_HELMET = item("titan_helmet", titan, ArmorItem.Type.HELMET);
+        T_CHEST = item("titan_chestplate", titan, ArmorItem.Type.CHESTPLATE);
+        T_LEGS = item("titan_leggings", titan, ArmorItem.Type.LEGGINGS);
+        T_BOOTS = item("titan_boots", titan, ArmorItem.Type.BOOTS);
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(tab -> {
             tab.accept(GLASSES); tab.accept(CHEST); tab.accept(LEGS); tab.accept(BOOTS);
+            tab.accept(T_HELMET); tab.accept(T_CHEST); tab.accept(T_LEGS); tab.accept(T_BOOTS);
         });
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
-            if (entity instanceof ServerPlayer p && p.getItemBySlot(EquipmentSlot.CHEST).is(CHEST)
+            if (entity instanceof ServerPlayer p && (p.getItemBySlot(EquipmentSlot.CHEST).is(CHEST)
+                    || p.getItemBySlot(EquipmentSlot.CHEST).is(T_CHEST))
                     && source.getEntity() instanceof LivingEntity enemy && enemy != p) shock(p, enemy);
             return true;
         });

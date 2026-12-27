@@ -15,5 +15,10 @@
  "item.reboot.cyber_boots": "Cyber Boots",
  "key.reboot.toggle": "Toggle skills",
  "msg.reboot.on": "SKILLS ON",
- "msg.reboot.off": "SKILLS OFF"
+ "msg.reboot.off": "SKILLS OFF",
+ "item.reboot.titan_helmet": "Titan Helmet",
+ "item.reboot.titan_chestplate": "Titan Chestplate",
+ "item.reboot.titan_leggings": "Titan Leggings",
+ "item.reboot.titan_boots": "Titan Boots",
+ "key.reboot.shield": "Force Shield"
 }

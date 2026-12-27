@@ -10,10 +10,15 @@
  "msg.reboot.wait": "Перезарядка: %s с",
  "msg.reboot.fail": "Сейчас не получится",
  "item.reboot.cyber_glasses": "Кибер-очки",
- "item.reboot.cyber_chestplate": "Кибер-нагрудник",
- "item.reboot.cyber_leggings": "Кибер-поножи",
- "item.reboot.cyber_boots": "Кибер-ботинки",
+ "item.reboot.cyber_chestplate": "Кибер-плащ",
+ "item.reboot.cyber_leggings": "Кибер-штаны",
+ "item.reboot.cyber_boots": "Кибер-кроссовки",
  "key.reboot.toggle": "Скилы вкл/выкл",
  "msg.reboot.on": "СКИЛЫ ВКЛЮЧЕНЫ",
- "msg.reboot.off": "СКИЛЫ ОТКЛЮЧЕНЫ"
+ "msg.reboot.off": "СКИЛЫ ОТКЛЮЧЕНЫ",
+ "item.reboot.titan_helmet": "Титан-шлем",
+ "item.reboot.titan_chestplate": "Титан-нагрудник",
+ "item.reboot.titan_leggings": "Титан-поножи",
+ "item.reboot.titan_boots": "Титан-ботинки",
+ "key.reboot.shield": "Силовой щит"
 }
