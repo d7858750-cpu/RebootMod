@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "reboot",
+  "version": "0.1.0",
+  "name": "Reboot",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.example.reboot.Reboot"],
+    "client": ["com.example.reboot.client.RebootClient"]
+  },
+  "mixins": [{ "config": "reboot.mixins.json", "environment": "client" }],
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*" }
+}
