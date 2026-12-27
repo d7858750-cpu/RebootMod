@@ -25,17 +25,22 @@ public class RebootClient implements ClientModInitializer {
             keys[i] = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                     "key.reboot." + names[i], InputConstants.Type.KEYSYM, codes[i], "category.reboot"));
         }
+        KeyMapping toggle = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.reboot.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "category.reboot"));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (toggle.consumeClick()) CooldownHud.toggle();
+        });
         CooldownHud.init(new KeyMapping[]{key, keys[0], keys[1], keys[2], keys[3]});
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             for (int i = 0; i < 4; i++) {
                 while (keys[i].consumeClick()) {
-                    if (client.player != null) ClientPlayNetworking.send(new Abilities.Cast(i));
+                    if (client.player != null && CooldownHud.enabled) ClientPlayNetworking.send(new Abilities.Cast(i));
                 }
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (key.consumeClick()) {
-                if (client.player != null) ClientPlayNetworking.send(new CastPhantom());
+                if (client.player != null && CooldownHud.enabled) ClientPlayNetworking.send(new CastPhantom());
             }
         });
     }

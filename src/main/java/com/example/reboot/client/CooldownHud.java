@@ -17,6 +17,13 @@ public class CooldownHud {
     private static final String[] NAMES = {"lag", "rollback", "glitch", "hack", "phantom"};
     private static final int[] ORDER = {4, 0, 1, 2, 3};
     private static int flash;
+    public static boolean enabled = true;
+    private static int anim = 8, notice;
+
+    public static void toggle() {
+        enabled = !enabled;
+        notice = 30;
+    }
 
     // keys идут в порядке ORDER: Фантом, Лаг, Откат, Глитч, Взлом
     public static void init(KeyMapping[] keys) {
@@ -28,15 +35,17 @@ public class CooldownHud {
             if (client.isPaused()) return;
             for (int i = 0; i < left.length; i++) if (left[i] > 0) left[i]--;
             if (flash > 0) flash--;
+            if (notice > 0) notice--;
+            anim = Math.max(0, Math.min(8, anim + (enabled ? 1 : -1)));
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             Arrays.fill(left, 0);
             flash = 0;
         });
-        HudRenderCallback.EVENT.register((g, delta) -> draw(g, keys));
+        HudRenderCallback.EVENT.register((g, delta) -> draw(g, keys, delta.getGameTimeDeltaPartialTick(false)));
     }
 
-    private static void draw(GuiGraphics g, KeyMapping[] keys) {
+    private static void draw(GuiGraphics g, KeyMapping[] keys, float partial) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.player == null) return;
 
@@ -51,7 +60,19 @@ public class CooldownHud {
             g.fill(w - b, b, w - a, h - b, color);
         }
 
-        int x = w - 98, y = h / 2 - 60;
+        Glasses.draw(g);
+        if (notice > 0) {
+            g.drawCenteredString(mc.font, Component.translatable(enabled ? "msg.reboot.on" : "msg.reboot.off"),
+                    w / 2, h / 2 - 30, 0xFF46D7FF);
+        }
+        // плавный выезд панели
+        float t = anim;
+        if (enabled && anim < 8) t += partial;
+        if (!enabled && anim > 0) t -= partial;
+        t = Math.max(0f, Math.min(1f, t / 8f));
+        if (t <= 0f) return;
+        float ease = t * t * (3 - 2 * t);
+        int x = w - 98 + Math.round((1 - ease) * 100), y = h / 2 - 60;
         for (int row = 0; row < 5; row++, y += 24) {
             int id = ORDER[row];
             boolean ready = left[id] == 0;

@@ -33,6 +33,7 @@ public class Reboot implements ModInitializer {
     @Override
     public void onInitialize() {
         Abilities.init();
+        Gear.init();
         FabricDefaultAttributeRegistry.register(PHANTOM, PhantomEntity.createMobAttributes());
         PayloadTypeRegistry.playS2C().register(CooldownSync.TYPE, CooldownSync.CODEC);
         PayloadTypeRegistry.playC2S().register(CastPhantom.TYPE, CastPhantom.CODEC);

@@ -8,5 +8,12 @@
  "key.reboot.glitch": "Glitch",
  "key.reboot.hack": "Hack",
  "msg.reboot.wait": "Cooldown: %s s",
- "msg.reboot.fail": "Can't use it now"
+ "msg.reboot.fail": "Can't use it now",
+ "item.reboot.cyber_glasses": "Cyber Glasses",
+ "item.reboot.cyber_chestplate": "Cyber Chestplate",
+ "item.reboot.cyber_leggings": "Cyber Leggings",
+ "item.reboot.cyber_boots": "Cyber Boots",
+ "key.reboot.toggle": "Toggle skills",
+ "msg.reboot.on": "SKILLS ON",
+ "msg.reboot.off": "SKILLS OFF"
 }

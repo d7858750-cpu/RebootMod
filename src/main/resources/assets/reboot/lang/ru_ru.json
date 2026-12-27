@@ -8,5 +8,12 @@
  "key.reboot.glitch": "Глитч",
  "key.reboot.hack": "Взлом",
  "msg.reboot.wait": "Перезарядка: %s с",
- "msg.reboot.fail": "Сейчас не получится"
+ "msg.reboot.fail": "Сейчас не получится",
+ "item.reboot.cyber_glasses": "Кибер-очки",
+ "item.reboot.cyber_chestplate": "Кибер-нагрудник",
+ "item.reboot.cyber_leggings": "Кибер-поножи",
+ "item.reboot.cyber_boots": "Кибер-ботинки",
+ "key.reboot.toggle": "Скилы вкл/выкл",
+ "msg.reboot.on": "СКИЛЫ ВКЛЮЧЕНЫ",
+ "msg.reboot.off": "СКИЛЫ ОТКЛЮЧЕНЫ"
 }
