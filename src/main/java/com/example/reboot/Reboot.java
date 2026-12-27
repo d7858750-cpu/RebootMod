@@ -32,6 +32,7 @@ public class Reboot implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        Abilities.init();
         FabricDefaultAttributeRegistry.register(PHANTOM, PhantomEntity.createMobAttributes());
         PayloadTypeRegistry.playC2S().register(CastPhantom.TYPE, CastPhantom.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(CastPhantom.TYPE,

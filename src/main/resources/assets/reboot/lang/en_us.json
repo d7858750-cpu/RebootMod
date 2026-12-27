@@ -1,1 +1,12 @@
-{ "key.reboot.phantom": "Phantom", "category.reboot": "Reboot", "entity.reboot.phantom": "Phantom", "msg.reboot.cooldown": "Phantom cooldown: %s s" }
+{
+ "key.reboot.phantom": "Phantom",
+ "category.reboot": "Reboot",
+ "entity.reboot.phantom": "Phantom",
+ "msg.reboot.cooldown": "Phantom cooldown: %s s",
+ "key.reboot.lag": "Lag",
+ "key.reboot.rollback": "Rollback",
+ "key.reboot.glitch": "Glitch",
+ "key.reboot.hack": "Hack",
+ "msg.reboot.wait": "Cooldown: %s s",
+ "msg.reboot.fail": "Can't use it now"
+}

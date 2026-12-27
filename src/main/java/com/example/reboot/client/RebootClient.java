@@ -1,5 +1,6 @@
 package com.example.reboot.client;
 
+import com.example.reboot.Abilities;
 import com.example.reboot.CastPhantom;
 import com.example.reboot.Reboot;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -17,6 +18,20 @@ public class RebootClient implements ClientModInitializer {
         EntityRendererRegistry.register(Reboot.PHANTOM, PhantomRenderer::new);
         KeyMapping key = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.reboot.phantom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.reboot"));
+        String[] names = {"lag", "rollback", "glitch", "hack"};
+        int[] codes = {GLFW.GLFW_KEY_Z, GLFW.GLFW_KEY_X, GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_V};
+        KeyMapping[] keys = new KeyMapping[4];
+        for (int i = 0; i < 4; i++) {
+            keys[i] = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                    "key.reboot." + names[i], InputConstants.Type.KEYSYM, codes[i], "category.reboot"));
+        }
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            for (int i = 0; i < 4; i++) {
+                while (keys[i].consumeClick()) {
+                    if (client.player != null) ClientPlayNetworking.send(new Abilities.Cast(i));
+                }
+            }
+        });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (key.consumeClick()) {
                 if (client.player != null) ClientPlayNetworking.send(new CastPhantom());
