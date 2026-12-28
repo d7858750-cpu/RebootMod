@@ -18,7 +18,7 @@ public class PlayerRendererMixin {
     private void reboot$hide(AbstractClientPlayer player, float yaw, float partial, PoseStack pose,
                              MultiBufferSource buffers, int light, CallbackInfo ci) {
         if (player.isInvisible() && !player.level().getEntitiesOfClass(PhantomEntity.class,
-                player.getBoundingBox().inflate(64), p -> p.isOwnedBy(player.getUUID())).isEmpty()) {
+                player.getBoundingBox().inflate(64), p -> !p.isFighter() && p.isOwnedBy(player.getUUID())).isEmpty()) {
             ci.cancel();
         }
     }

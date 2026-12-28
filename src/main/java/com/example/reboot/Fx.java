@@ -1,53 +1,34 @@
 package com.example.reboot;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.core.particles.DustColorTransitionOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 public class Fx {
-    // от голубого к тёмно-синему
-    private static final DustColorTransitionOptions DUST = new DustColorTransitionOptions(
-            new Vector3f(0.35f, 0.9f, 1.0f), new Vector3f(0.04f, 0.1f, 0.5f), 1.2f);
-
-    private static final net.minecraft.core.particles.DustParticleOptions PURPLE =
-            new net.minecraft.core.particles.DustParticleOptions(new Vector3f(0.65f, 0.2f, 1.0f), 1.3f);
-
-    // фиолетовый купол вокруг игрока
-    public static void shield(ServerLevel l, Vec3 p) {
-        for (int ring = 0; ring <= 5; ring++) {
-            double up = Math.PI / 2 * ring / 5, r = 1.6 * Math.cos(up);
-            for (int i = 0; i < 24; i++) {
-                double a = Math.PI * 2 * i / 24 + l.getGameTime() * 0.05;
-                l.sendParticles(PURPLE, p.x + Math.cos(a) * r, p.y + 0.2 + Math.sin(up) * 2.2,
-                        p.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
+    private static void send(ServerLevel l, int kind, Vec3 a, Vec3 b, double size) {
+        for (ServerPlayer p : l.players()) {
+            if (p.position().distanceToSqr(a) < 64 * 64) {
+                ServerPlayNetworking.send(p, new FxMsg(kind, a, b, (float) size));
             }
         }
     }
 
-    public static void burst(ServerLevel l, Vec3 p) {
-        l.sendParticles(DUST, p.x, p.y + 1, p.z, 60, 0.4, 0.7, 0.4, 0);
-    }
+    public static void burst(ServerLevel l, Vec3 p) { send(l, 2, p, p, 1); }
 
     public static void ring(ServerLevel l, Vec3 p, double radius, double height) {
-        for (int i = 0; i < 48; i++) {
-            double a = Math.PI * 2 * i / 48;
-            l.sendParticles(DUST, p.x + Math.cos(a) * radius, p.y + height, p.z + Math.sin(a) * radius,
-                    1, 0, 0, 0, 0);
-        }
+        Vec3 c = p.add(0, height, 0);
+        send(l, 0, c, c, radius);
     }
 
-    public static void line(ServerLevel l, Vec3 a, Vec3 b) {
-        int steps = (int) (a.distanceTo(b) * 4) + 1;
-        for (int i = 0; i <= steps; i++) {
-            Vec3 p = a.lerp(b, (double) i / steps);
-            l.sendParticles(DUST, p.x, p.y, p.z, 1, 0, 0, 0, 0);
-        }
+    public static void line(ServerLevel l, Vec3 a, Vec3 b) { send(l, 1, a, b, 1); }
+
+    public static void spawn(ServerLevel l, Vec3 p) {
+        send(l, 3, p, p, 1);
+        sound(l, p, SoundEvents.BEACON_ACTIVATE, 1.6f);
     }
 
     private static void sound(ServerLevel l, Vec3 p, SoundEvent s, float pitch) {
@@ -75,7 +56,7 @@ public class Fx {
                 sound(l, to, SoundEvents.ENDERMAN_TELEPORT, 1.7f);
             }
             case 3 -> sound(l, to, SoundEvents.BEACON_ACTIVATE, 1.8f);
-            case 5 -> {
+            case 5, 6 -> {
                 sound(l, to, SoundEvents.BEACON_ACTIVATE, 0.6f);
             }
             default -> {

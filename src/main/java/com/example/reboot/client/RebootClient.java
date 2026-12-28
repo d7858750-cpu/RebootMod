@@ -17,6 +17,7 @@ public class RebootClient implements ClientModInitializer {
     public void onInitializeClient() {
         CyberArmor.init();
         Dome.init();
+        Effects.init();
         EntityRendererRegistry.register(Reboot.PHANTOM, PhantomRenderer::new);
         KeyMapping key = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.reboot.phantom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.reboot"));
@@ -41,7 +42,16 @@ public class RebootClient implements ClientModInitializer {
                 }
             }
         });
-        CooldownHud.init(new KeyMapping[]{key, keys[0], keys[1], keys[2], keys[3], shield});
+        KeyMapping clones = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.reboot.clones", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, "category.reboot"));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (clones.consumeClick()) {
+                if (client.player != null && CooldownHud.enabled) {
+                    ClientPlayNetworking.send(new Abilities.Cast(Abilities.CLONES));
+                }
+            }
+        });
+        CooldownHud.init(new KeyMapping[]{key, keys[0], keys[1], keys[2], keys[3], shield, clones});
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             for (int i = 0; i < 4; i++) {
                 while (keys[i].consumeClick()) {

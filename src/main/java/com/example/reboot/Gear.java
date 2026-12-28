@@ -28,6 +28,11 @@ public class Gear {
                 && e.getItemBySlot(EquipmentSlot.LEGS).is(T_LEGS) && e.getItemBySlot(EquipmentSlot.FEET).is(T_BOOTS);
     }
 
+    public static boolean fullCyber(LivingEntity e) {
+        return e.getItemBySlot(EquipmentSlot.HEAD).is(GLASSES) && e.getItemBySlot(EquipmentSlot.CHEST).is(CHEST)
+                && e.getItemBySlot(EquipmentSlot.LEGS).is(LEGS) && e.getItemBySlot(EquipmentSlot.FEET).is(BOOTS);
+    }
+
     private static ResourceLocation id(String name) {
         return ResourceLocation.fromNamespaceAndPath(Reboot.ID, name);
     }

@@ -18,6 +18,10 @@ public class PhantomEntity extends PathfinderMob {
     private static final EntityDataAccessor<Optional<UUID>> OWNER =
             SynchedEntityData.defineId(PhantomEntity.class, EntityDataSerializers.OPTIONAL_UUID);
 
+    private static final EntityDataAccessor<Boolean> FIGHTER =
+            SynchedEntityData.defineId(PhantomEntity.class, EntityDataSerializers.BOOLEAN);
+    private int attackDelay;
+
     public PhantomEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
     }
@@ -26,6 +30,7 @@ public class PhantomEntity extends PathfinderMob {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(OWNER, Optional.empty());
+        builder.define(FIGHTER, false);
     }
 
     public void copyFrom(Player player) {
@@ -33,6 +38,40 @@ public class PhantomEntity extends PathfinderMob {
         moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
         setYHeadRot(player.getYHeadRot());
         setYBodyRot(player.yBodyRot);
+    }
+
+    public void makeFighter() { entityData.set(FIGHTER, true); }
+
+    public boolean isFighter() { return entityData.get(FIGHTER); }
+
+    // боевой клон: бежит к ближайшему монстру, бьёт и замораживает на 2 секунды
+    private void fight() {
+        net.minecraft.server.level.ServerLevel l = (net.minecraft.server.level.ServerLevel) level();
+        updateSwingTime();
+        if (tickCount >= 200) {
+            Fx.spawn(l, position());
+            discard();
+            return;
+        }
+        Player owner = getOwnerId() == null ? null : l.getPlayerByUUID(getOwnerId());
+        Mob target = l.getEntitiesOfClass(Mob.class, getBoundingBox().inflate(16),
+                        m -> m instanceof Enemy && m.isAlive()).stream()
+                .min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+        if (attackDelay > 0) attackDelay--;
+        if (target == null) {
+            if (owner != null && distanceToSqr(owner) > 9) getNavigation().moveTo(owner, 0.45);
+            return;
+        }
+        getLookControl().setLookAt(target, 30, 30);
+        if (tickCount % 5 == 0) getNavigation().moveTo(target, 0.45);
+        if (attackDelay == 0 && distanceTo(target) < 2.2 + target.getBbWidth() / 2 && hasLineOfSight(target)) {
+            swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            target.hurt(owner != null ? damageSources().playerAttack(owner) : damageSources().mobAttack(this), 5);
+            target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 9));
+            Fx.ring(l, target.position(), 0.9, 1.0);
+            attackDelay = 20;
+        }
     }
 
     public UUID getOwnerId() { return entityData.get(OWNER).orElse(null); }
@@ -43,6 +82,7 @@ public class PhantomEntity extends PathfinderMob {
     public void tick() {
         super.tick();
         if (level().isClientSide) return;
+        if (isFighter()) { fight(); return; }
         List<Mob> enemies = level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(16),
                 m -> m instanceof Enemy);
         if (tickCount >= Reboot.DURATION) {

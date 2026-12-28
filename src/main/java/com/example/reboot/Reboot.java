@@ -35,13 +35,14 @@ public class Reboot implements ModInitializer {
         Abilities.init();
         Gear.init();
         FabricDefaultAttributeRegistry.register(PHANTOM, PhantomEntity.createMobAttributes());
+        PayloadTypeRegistry.playS2C().register(FxMsg.TYPE, FxMsg.CODEC);
         PayloadTypeRegistry.playS2C().register(CooldownSync.TYPE, CooldownSync.CODEC);
         PayloadTypeRegistry.playC2S().register(CastPhantom.TYPE, CastPhantom.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(CastPhantom.TYPE,
                 (payload, context) -> cast(context.player()));
         AttackEntityCallback.EVENT.register((player, level, hand, target, hit) -> {
             if (!level.isClientSide && !level.getEntitiesOfClass(PhantomEntity.class,
-                    player.getBoundingBox().inflate(64), p -> p.isOwnedBy(player.getUUID())).isEmpty()) {
+                    player.getBoundingBox().inflate(64), p -> !p.isFighter() && p.isOwnedBy(player.getUUID())).isEmpty()) {
                 player.removeEffect(MobEffects.INVISIBILITY);
             }
             return InteractionResult.PASS;

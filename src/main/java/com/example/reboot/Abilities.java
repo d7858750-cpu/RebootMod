@@ -26,8 +26,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.*;
 
 public class Abilities {
-    public static final int LAG = 0, ROLLBACK = 1, GLITCH = 2, HACK = 3, SHIELD = 5;
-    private static final int[] COOLDOWN = {400, 600, 160, 600, 0, 800};
+    public static final int LAG = 0, ROLLBACK = 1, GLITCH = 2, HACK = 3, SHIELD = 5, CLONES = 6;
+    private static final int[] COOLDOWN = {400, 600, 160, 600, 0, 800, 900};
 
     public record Cast(int id) implements CustomPacketPayload {
         public static final Type<Cast> TYPE =
@@ -87,7 +87,8 @@ public class Abilities {
             case ROLLBACK -> rollback(p);
             case GLITCH -> glitch(p);
             case HACK -> hack(p);
-            default -> shield(p);
+            case SHIELD -> shield(p);
+            default -> clones(p);
         };
         if (used) {
             ready[id] = now + COOLDOWN[id];
@@ -119,6 +120,24 @@ public class Abilities {
             m.setDeltaMovement(away.x, 0.25, away.z);
             m.hurtMarked = true;
         }
+    }
+
+    private static boolean clones(ServerPlayer p) {
+        if (!Gear.fullCyber(p)) return false;
+        Vec3 look = p.getLookAngle();
+        Vec3 side = new Vec3(-look.z, 0, look.x).normalize().scale(1.5);
+        for (Vec3 off : new Vec3[]{side, side.scale(-1)}) {
+            PhantomEntity clone = Reboot.PHANTOM.create(p.level());
+            if (clone == null) return false;
+            clone.copyFrom(p);
+            clone.makeFighter();
+            if (p.level().noCollision(clone, clone.getBoundingBox().move(off))) {
+                clone.setPos(p.position().add(off));
+            }
+            p.level().addFreshEntity(clone);
+            Fx.spawn(p.serverLevel(), clone.position());
+        }
+        return true;
     }
 
     private static boolean lag(ServerPlayer p) {
