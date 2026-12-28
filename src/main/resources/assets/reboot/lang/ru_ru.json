@@ -40,5 +40,21 @@
  "adv.reboot.hack": "Доступ получен",
  "adv.reboot.hack.d": "Изучить Взлом в полной броне",
  "adv.reboot.phantom": "Двойная жизнь",
- "adv.reboot.phantom.d": "Изучить Фантома в полной броне"
+ "adv.reboot.phantom.d": "Изучить Фантома в полной броне",
+ "item.reboot.rift_blade": "Клинок Разлома",
+ "item.reboot.void_scythe": "Коса Пустоты",
+ "msg.reboot.combo": "Комбо %s/3",
+ "msg.reboot.finisher": "РАЗРЯД!",
+ "skill.reboot.sword1": "Разрез",
+ "skill.reboot.sword2": "Удар ядра",
+ "skill.reboot.scythe1": "Жатва",
+ "skill.reboot.scythe2": "Теневой рывок",
+ "item.reboot.cyber_pistol": "Кибер-пистолет",
+ "item.reboot.cyber_revolver": "Кибер-револьвер",
+ "item.reboot.cyber_shotgun": "Кибер-дробовик",
+ "item.reboot.pistol_ammo": "Патроны пистолета",
+ "item.reboot.revolver_ammo": "Патроны револьвера",
+ "item.reboot.shotgun_shell": "Дробь",
+ "msg.reboot.ammo": "Патроны: %s/%s",
+ "msg.reboot.noammo": "Нет патронов"
 }

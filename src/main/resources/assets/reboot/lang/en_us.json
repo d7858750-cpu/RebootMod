@@ -40,5 +40,21 @@
  "adv.reboot.hack": "Access Granted",
  "adv.reboot.hack.d": "Learn Hack in full armor",
  "adv.reboot.phantom": "Double Life",
- "adv.reboot.phantom.d": "Learn Phantom in full armor"
+ "adv.reboot.phantom.d": "Learn Phantom in full armor",
+ "item.reboot.rift_blade": "Rift Blade",
+ "item.reboot.void_scythe": "Void Scythe",
+ "msg.reboot.combo": "Combo %s/3",
+ "msg.reboot.finisher": "FINISHER!",
+ "skill.reboot.sword1": "Slash",
+ "skill.reboot.sword2": "Core Strike",
+ "skill.reboot.scythe1": "Reap",
+ "skill.reboot.scythe2": "Shadow Dash",
+ "item.reboot.cyber_pistol": "Cyber Pistol",
+ "item.reboot.cyber_revolver": "Cyber Revolver",
+ "item.reboot.cyber_shotgun": "Cyber Shotgun",
+ "item.reboot.pistol_ammo": "Pistol Ammo",
+ "item.reboot.revolver_ammo": "Revolver Ammo",
+ "item.reboot.shotgun_shell": "Shotgun Shells",
+ "msg.reboot.ammo": "Ammo: %s/%s",
+ "msg.reboot.noammo": "Out of ammo"
 }

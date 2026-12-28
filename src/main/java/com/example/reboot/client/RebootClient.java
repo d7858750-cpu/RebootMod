@@ -18,6 +18,8 @@ public class RebootClient implements ClientModInitializer {
         CyberArmor.init();
         Dome.init();
         Effects.init();
+        GunRenderer.init();
+        EnergyWeapons.init();
         ClientPlayNetworking.registerGlobalReceiver(com.example.reboot.Skills.Sync.TYPE,
                 (m, ctx) -> SkillScreen.mask = m.mask());
         KeyMapping menu = KeyBindingHelper.registerKeyBinding(new KeyMapping(

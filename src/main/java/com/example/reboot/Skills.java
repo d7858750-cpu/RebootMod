@@ -112,6 +112,9 @@ public class Skills {
                 .title(Component.translatable("itemGroup.reboot"))
                 .icon(() -> new ItemStack(Gear.GLASSES))
                 .displayItems((params, out) -> {
+                    out.accept(Guns.PISTOL); out.accept(Guns.REVOLVER); out.accept(Guns.SHOTGUN);
+                    out.accept(Guns.PISTOL_AMMO); out.accept(Guns.REVOLVER_AMMO); out.accept(Guns.SHELLS);
+                    out.accept(Weapons.SWORD); out.accept(Weapons.SCYTHE);
                     out.accept(Gear.GLASSES); out.accept(Gear.CHEST); out.accept(Gear.LEGS); out.accept(Gear.BOOTS);
                     out.accept(Gear.T_HELMET); out.accept(Gear.T_CHEST); out.accept(Gear.T_LEGS); out.accept(Gear.T_BOOTS);
                 }).build());

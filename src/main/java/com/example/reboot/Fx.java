@@ -26,6 +26,9 @@ public class Fx {
 
     public static void line(ServerLevel l, Vec3 a, Vec3 b) { send(l, 1, a, b, 1); }
 
+    // трассер пули: цвет 1 голубой, 2 фиолетовый, 3 оранжевый
+    public static void tracer(ServerLevel l, Vec3 a, Vec3 b, int color) { send(l, 4, a, b, color); }
+
     public static void spawn(ServerLevel l, Vec3 p) {
         send(l, 3, p, p, 1);
         sound(l, p, SoundEvents.BEACON_ACTIVATE, 1.6f);

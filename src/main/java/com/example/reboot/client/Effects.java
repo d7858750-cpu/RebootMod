@@ -15,7 +15,7 @@ import java.util.List;
 public class Effects {
     private static final class Fx {
         final FxMsg msg; final int life; int age;
-        Fx(FxMsg m) { msg = m; life = m.kind() == 3 ? 30 : 16; }
+        Fx(FxMsg m) { msg = m; life = m.kind() == 3 ? 30 : m.kind() == 4 ? 4 : 16; }
     }
     private static final List<Fx> LIVE = new ArrayList<>();
     private static VertexConsumer out;
@@ -67,6 +67,13 @@ public class Effects {
                         double ang = i * 2.4, r = 0.5 + t * 1.2;
                         dot(around(a, r, ang).add(0, (i % 7) * 0.3 + t * 0.6, 0), 0.08 * (1 - t), alpha);
                     }
+                }
+                case 4 -> {
+                    red = size == 1 ? 90 : size == 2 ? 180 : 255;
+                    green = size == 1 ? 230 : size == 2 ? 100 : 170;
+                    blue = size == 3 ? 60 : 255;
+                    line(a.lerp(b, Math.min(0.9, t * 0.8)), b, 0.012 * size, alpha);
+                    dot(b, 0.07 * size, alpha);
                 }
                 default -> { // клон собирается из света
                     int[] c = shimmer(age);
