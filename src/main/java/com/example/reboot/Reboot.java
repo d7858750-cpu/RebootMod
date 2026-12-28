@@ -34,6 +34,7 @@ public class Reboot implements ModInitializer {
     public void onInitialize() {
         Abilities.init();
         Gear.init();
+        Skills.init();
         FabricDefaultAttributeRegistry.register(PHANTOM, PhantomEntity.createMobAttributes());
         PayloadTypeRegistry.playS2C().register(FxMsg.TYPE, FxMsg.CODEC);
         PayloadTypeRegistry.playS2C().register(CooldownSync.TYPE, CooldownSync.CODEC);
@@ -50,7 +51,7 @@ public class Reboot implements ModInitializer {
     }
 
     private static void cast(ServerPlayer player) {
-        if (!player.isAlive() || player.isSpectator()) return;
+        if (!player.isAlive() || player.isSpectator() || !Skills.allowed(player, 4)) return;
         long now = player.level().getGameTime();
         long left = READY_AT.getOrDefault(player.getUUID(), 0L) - now;
         if (left > 0 && left <= COOLDOWN) {

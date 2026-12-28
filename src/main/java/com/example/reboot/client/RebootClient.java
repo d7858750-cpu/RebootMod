@@ -18,6 +18,15 @@ public class RebootClient implements ClientModInitializer {
         CyberArmor.init();
         Dome.init();
         Effects.init();
+        ClientPlayNetworking.registerGlobalReceiver(com.example.reboot.Skills.Sync.TYPE,
+                (m, ctx) -> SkillScreen.mask = m.mask());
+        KeyMapping menu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.reboot.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "category.reboot"));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (menu.consumeClick()) {
+                if (client.player != null) client.setScreen(new SkillScreen());
+            }
+        });
         EntityRendererRegistry.register(Reboot.PHANTOM, PhantomRenderer::new);
         KeyMapping key = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.reboot.phantom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.reboot"));

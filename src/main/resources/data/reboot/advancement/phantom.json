@@ -1,0 +1,1 @@
+{"display": {"icon": {"id": "minecraft:armor_stand"}, "title": {"translate": "adv.reboot.phantom"}, "description": {"translate": "adv.reboot.phantom.d"}, "frame": "goal"}, "criteria": {"done": {"trigger": "minecraft:impossible"}}, "parent": "reboot:root"}

@@ -1,0 +1,1 @@
+{"display": {"icon": {"id": "minecraft:clock"}, "title": {"translate": "adv.reboot.rollback"}, "description": {"translate": "adv.reboot.rollback.d"}, "frame": "goal"}, "criteria": {"done": {"trigger": "minecraft:impossible"}}, "parent": "reboot:root"}

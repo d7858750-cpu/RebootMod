@@ -75,8 +75,13 @@ public class CooldownHud {
         if (t <= 0f) return;
         float ease = t * t * (3 - 2 * t);
         int x = w - 98 + Math.round((1 - ease) * 100), y = h / 2 - 60;
-        for (int row = 0; row < (com.example.reboot.Gear.fullTitan(mc.player) || com.example.reboot.Gear.fullCyber(mc.player) ? 6 : 5); row++, y += 24) {
-            int id = row < 5 ? ORDER[row] : com.example.reboot.Gear.fullTitan(mc.player) ? 5 : 6;
+        java.util.List<Integer> shown = new java.util.ArrayList<>();
+        for (int i : ORDER) if (i < 5 && SkillScreen.learned(i)) shown.add(i);
+        if (com.example.reboot.Gear.fullTitan(mc.player)) shown.add(5);
+        if (com.example.reboot.Gear.fullCyber(mc.player)) shown.add(6);
+        int[] keyOf = {1, 2, 3, 4, 0, 5, 6};
+        for (int row = 0; row < shown.size(); row++, y += 24) {
+            int id = shown.get(row);
             boolean ready = left[id] == 0;
             boolean violet = id == 5;
             int main = violet ? 0xFFB050FF : 0xFF46D7FF, dim = violet ? 0xFF5A2890 : 0xFF246096;
@@ -87,7 +92,7 @@ public class CooldownHud {
             }
             panel(g, x, y, 94, 21, 0x780A1426, ready ? main : dim);
             panel(g, x + 3, y + 3, 15, 15, 0x6E0E203A, 0xFF183A60);
-            String key = keys[id == 6 ? 6 : row].getTranslatedKeyMessage().getString();
+            String key = keys[keyOf[id]].getTranslatedKeyMessage().getString();
             g.drawCenteredString(mc.font, key.length() > 2 ? key.substring(0, 2) : key, x + 11, y + 7, main);
             g.drawString(mc.font, Component.translatable("key.reboot." + NAMES[id]), x + 22, y + 5,
                     ready ? (violet ? 0xFFE6CCFF : 0xFFCDF3FF) : (violet ? 0xFF8A64B0 : 0xFF5A86B0));

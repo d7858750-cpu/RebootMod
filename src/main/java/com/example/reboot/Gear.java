@@ -1,7 +1,6 @@
 package com.example.reboot;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -62,10 +61,6 @@ public class Gear {
         T_CHEST = item("titan_chestplate", titan, ArmorItem.Type.CHESTPLATE);
         T_LEGS = item("titan_leggings", titan, ArmorItem.Type.LEGGINGS);
         T_BOOTS = item("titan_boots", titan, ArmorItem.Type.BOOTS);
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(tab -> {
-            tab.accept(GLASSES); tab.accept(CHEST); tab.accept(LEGS); tab.accept(BOOTS);
-            tab.accept(T_HELMET); tab.accept(T_CHEST); tab.accept(T_LEGS); tab.accept(T_BOOTS);
-        });
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
             if (entity instanceof ServerPlayer p && (p.getItemBySlot(EquipmentSlot.CHEST).is(CHEST)
                     || p.getItemBySlot(EquipmentSlot.CHEST).is(T_CHEST))

@@ -1,0 +1,1 @@
+{"display": {"icon": {"id": "reboot:cyber_glasses"}, "title": {"translate": "adv.reboot.root"}, "description": {"translate": "adv.reboot.root.d"}, "frame": "task", "background": "minecraft:textures/gui/advancements/backgrounds/stone.png"}, "criteria": {"done": {"trigger": "minecraft:impossible"}}}

@@ -1,0 +1,1 @@
+{"display": {"icon": {"id": "minecraft:cobweb"}, "title": {"translate": "adv.reboot.lag"}, "description": {"translate": "adv.reboot.lag.d"}, "frame": "goal"}, "criteria": {"done": {"trigger": "minecraft:impossible"}}, "parent": "reboot:root"}
