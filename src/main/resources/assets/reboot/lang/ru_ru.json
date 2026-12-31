@@ -56,5 +56,22 @@
  "item.reboot.revolver_ammo": "Патроны револьвера",
  "item.reboot.shotgun_shell": "Дробь",
  "msg.reboot.ammo": "Патроны: %s/%s",
- "msg.reboot.noammo": "Нет патронов"
+ "msg.reboot.noammo": "Нет патронов",
+ "item.reboot.projector": "Фантомный проектор",
+ "key.reboot.portal": "Фантомный портал",
+ "msg.reboot.corner": "Первый угол отмечен",
+ "msg.reboot.saved": "Постройка сохранена",
+ "msg.reboot.placed": "Постройка перенесена",
+ "msg.reboot.empty": "Здесь нет призрачных блоков",
+ "msg.reboot.toobig": "Максимум 32×32×32",
+ "msg.reboot.blocked": "Мало места",
+ "screen.reboot.secret": "Секрет открыт: портал (U)",
+ "block.reboot.ghost_stone": "Призрачный блок: камень",
+ "block.reboot.ghost_cobblestone": "Призрачный блок: булыжник",
+ "block.reboot.ghost_planks": "Призрачный блок: доски",
+ "block.reboot.ghost_log": "Призрачный блок: бревно",
+ "block.reboot.ghost_bricks": "Призрачный блок: кирпичи",
+ "block.reboot.ghost_dirt": "Призрачный блок: земля",
+ "block.reboot.ghost_quartz": "Призрачный блок: кварц",
+ "block.reboot.ghost_glass": "Призрачный блок: стекло"
 }

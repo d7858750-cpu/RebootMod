@@ -18,6 +18,7 @@ public class RebootClient implements ClientModInitializer {
         CyberArmor.init();
         Dome.init();
         Effects.init();
+        SecretClient.init();
         GunRenderer.init();
         EnergyWeapons.init();
         ClientPlayNetworking.registerGlobalReceiver(com.example.reboot.Skills.Sync.TYPE,

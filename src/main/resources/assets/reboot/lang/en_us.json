@@ -56,5 +56,22 @@
  "item.reboot.revolver_ammo": "Revolver Ammo",
  "item.reboot.shotgun_shell": "Shotgun Shells",
  "msg.reboot.ammo": "Ammo: %s/%s",
- "msg.reboot.noammo": "Out of ammo"
+ "msg.reboot.noammo": "Out of ammo",
+ "item.reboot.projector": "Phantom Projector",
+ "key.reboot.portal": "Phantom Portal",
+ "msg.reboot.corner": "First corner set",
+ "msg.reboot.saved": "Build saved",
+ "msg.reboot.placed": "Build moved",
+ "msg.reboot.empty": "No ghost blocks here",
+ "msg.reboot.toobig": "Max 32×32×32",
+ "msg.reboot.blocked": "Not enough space",
+ "screen.reboot.secret": "Secret unlocked: portal (U)",
+ "block.reboot.ghost_stone": "Ghost stone",
+ "block.reboot.ghost_cobblestone": "Ghost cobblestone",
+ "block.reboot.ghost_planks": "Ghost planks",
+ "block.reboot.ghost_log": "Ghost log",
+ "block.reboot.ghost_bricks": "Ghost bricks",
+ "block.reboot.ghost_dirt": "Ghost dirt",
+ "block.reboot.ghost_quartz": "Ghost quartz",
+ "block.reboot.ghost_glass": "Ghost glass"
 }

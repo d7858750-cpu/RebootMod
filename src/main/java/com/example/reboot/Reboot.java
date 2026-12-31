@@ -36,6 +36,7 @@ public class Reboot implements ModInitializer {
         Gear.init();
         Weapons.init();
         Guns.init();
+        Secret.init();
         Skills.init();
         FabricDefaultAttributeRegistry.register(PHANTOM, PhantomEntity.createMobAttributes());
         PayloadTypeRegistry.playS2C().register(FxMsg.TYPE, FxMsg.CODEC);

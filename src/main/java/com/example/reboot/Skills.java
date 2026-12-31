@@ -54,10 +54,18 @@ public class Skills {
     private static void sync(ServerPlayer p) {
         int mask = 0;
         for (int i = 0; i < NAMES.length; i++) if (has(p, i)) mask |= 1 << i;
+        if (p.getTags().contains("reboot.secret")) mask |= 1 << 5;
         ServerPlayNetworking.send(p, new Sync(mask));
     }
 
     private static void learn(ServerPlayer p, int skill) {
+        if (skill == 100) { Secret.open(p); return; }
+        if (skill == 5) { // секрет: нужны все пять скилов
+            for (int i = 0; i < NAMES.length; i++) if (!has(p, i)) return;
+            p.addTag("reboot.secret");
+            sync(p);
+            return;
+        }
         if (skill < 0 || skill >= NAMES.length || has(p, skill)) return;
         if (!p.isCreative()) {
             if (p.experienceLevel < COST[skill]) return;
@@ -72,6 +80,8 @@ public class Skills {
             if (on) p.addTag("reboot.skill." + n);
             else p.removeTag("reboot.skill." + n);
         }
+        if (on) p.addTag("reboot.secret");
+        else p.removeTag("reboot.secret");
         sync(p);
         return 1;
     }
@@ -115,6 +125,8 @@ public class Skills {
                     out.accept(Guns.PISTOL); out.accept(Guns.REVOLVER); out.accept(Guns.SHOTGUN);
                     out.accept(Guns.PISTOL_AMMO); out.accept(Guns.REVOLVER_AMMO); out.accept(Guns.SHELLS);
                     out.accept(Weapons.SWORD); out.accept(Weapons.SCYTHE);
+                    out.accept(Secret.PROJECTOR);
+                    for (var ghost : Secret.GHOSTS) out.accept(ghost);
                     out.accept(Gear.GLASSES); out.accept(Gear.CHEST); out.accept(Gear.LEGS); out.accept(Gear.BOOTS);
                     out.accept(Gear.T_HELMET); out.accept(Gear.T_CHEST); out.accept(Gear.T_LEGS); out.accept(Gear.T_BOOTS);
                 }).build());

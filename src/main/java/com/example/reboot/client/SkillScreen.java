@@ -12,6 +12,8 @@ public class SkillScreen extends Screen {
     // положение узлов относительно центра экрана
     private static final int[][] POS = {{-130, -55}, {70, -55}, {-130, 15}, {70, 15}, {-30, 68}};
 
+    private int sequence; // сколько скилов нажато по порядку
+
     public SkillScreen() { super(Component.translatable("screen.reboot.skills")); }
 
     public static boolean learned(int id) { return (mask & 1 << id) != 0; }
@@ -41,6 +43,11 @@ public class SkillScreen extends Screen {
         InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx - 44, cy - 72, cx + 44, cy + 52,
                 48, 0.0625f, mx, my, minecraft.player);
 
+        if (learned(5)) {
+            int[] c = SecretClient.secretColor(time / 50.0);
+            g.drawCenteredString(font, Component.translatable("screen.reboot.secret"), cx, cy + 102,
+                    0xFF000000 | c[0] << 16 | c[1] << 8 | c[2]);
+        }
         for (int i = 0; i < POS.length; i++) {
             int x = cx + POS[i][0], y = cy + POS[i][1];
             boolean open = learned(i), hover = inside(i, mx, my);
@@ -78,6 +85,14 @@ public class SkillScreen extends Screen {
                 ClientPlayNetworking.send(new Skills.Learn(i));
                 return true;
             }
+        }
+        // секретный ритуал: все изученные скилы нажать по порядку
+        for (int i = 0; i < POS.length; i++) {
+            if (!inside(i, mx, my) || (mask & 31) != 31 || learned(5)) continue;
+            sequence = i == sequence ? sequence + 1 : (i == 0 ? 1 : 0);
+            minecraft.player.playSound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 0.8f + sequence * 0.2f);
+            if (sequence == POS.length) ClientPlayNetworking.send(new Skills.Learn(5));
+            return true;
         }
         return super.mouseClicked(mx, my, button);
     }

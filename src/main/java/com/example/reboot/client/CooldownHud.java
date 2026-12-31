@@ -12,9 +12,9 @@ import net.minecraft.network.chat.Component;
 import java.util.Arrays;
 
 public class CooldownHud {
-    private static final int[] left = new int[7];
-    private static final int[] total = new int[7];
-    private static final String[] NAMES = {"lag", "rollback", "glitch", "hack", "phantom", "shield", "clones"};
+    private static final int[] left = new int[8];
+    private static final int[] total = new int[8];
+    private static final String[] NAMES = {"lag", "rollback", "glitch", "hack", "phantom", "shield", "clones", "portal"};
     private static final int[] ORDER = {4, 0, 1, 2, 3, 5};
     private static int flash, flashColor = 0x2090FF;
     public static boolean enabled = true;
@@ -79,7 +79,8 @@ public class CooldownHud {
         for (int i : ORDER) if (i < 5 && SkillScreen.learned(i)) shown.add(i);
         if (com.example.reboot.Gear.fullTitan(mc.player)) shown.add(5);
         if (com.example.reboot.Gear.fullCyber(mc.player)) shown.add(6);
-        int[] keyOf = {1, 2, 3, 4, 0, 5, 6};
+        if (SkillScreen.learned(5)) shown.add(7);
+        int[] keyOf = {1, 2, 3, 4, 0, 5, 6, 0};
         for (int row = 0; row < shown.size(); row++, y += 24) {
             int id = shown.get(row);
             boolean ready = left[id] == 0;
@@ -92,7 +93,12 @@ public class CooldownHud {
             }
             panel(g, x, y, 94, 21, 0x780A1426, ready ? main : dim);
             panel(g, x + 3, y + 3, 15, 15, 0x6E0E203A, 0xFF183A60);
-            String key = keys[keyOf[id]].getTranslatedKeyMessage().getString();
+            if (id == 7) {
+                int[] c = SecretClient.secretColor(mc.player.tickCount + partial);
+                main = 0xFF000000 | c[0] << 16 | c[1] << 8 | c[2];
+                dim = main;
+            }
+            String key = id == 7 ? SecretClient.key.getTranslatedKeyMessage().getString() : keys[keyOf[id]].getTranslatedKeyMessage().getString();
             g.drawCenteredString(mc.font, key.length() > 2 ? key.substring(0, 2) : key, x + 11, y + 7, main);
             g.drawString(mc.font, Component.translatable("key.reboot." + NAMES[id]), x + 22, y + 5,
                     ready ? (violet ? 0xFFE6CCFF : 0xFFCDF3FF) : (violet ? 0xFF8A64B0 : 0xFF5A86B0));
