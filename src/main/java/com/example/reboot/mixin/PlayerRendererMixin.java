@@ -17,6 +17,10 @@ public class PlayerRendererMixin {
             at = @At("HEAD"), cancellable = true)
     private void reboot$hide(AbstractClientPlayer player, float yaw, float partial, PoseStack pose,
                              MultiBufferSource buffers, int light, CallbackInfo ci) {
+        if (com.example.reboot.client.DragonClient.render(player, partial, pose, buffers, light)) {
+            ci.cancel();
+            return;
+        }
         if (player.isInvisible() && !player.level().getEntitiesOfClass(PhantomEntity.class,
                 player.getBoundingBox().inflate(64), p -> !p.isFighter() && p.isOwnedBy(player.getUUID())).isEmpty()) {
             ci.cancel();

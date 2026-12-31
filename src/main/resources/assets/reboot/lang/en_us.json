@@ -73,5 +73,19 @@
  "block.reboot.ghost_bricks": "Ghost bricks",
  "block.reboot.ghost_dirt": "Ghost dirt",
  "block.reboot.ghost_quartz": "Ghost quartz",
- "block.reboot.ghost_glass": "Ghost glass"
+ "block.reboot.ghost_glass": "Ghost glass",
+ "key.reboot.dragon": "Frost Dragon",
+ "key.reboot.breath": "Ice Breath",
+ "hud.reboot.dragon": "Frost Dragon: %s s  |  M — breath, double jump — fly",
+ "screen.reboot.class": "CHOOSE YOUR CLASS",
+ "class.reboot.dragon": "Frost Dragon",
+ "class.reboot.cyborg": "Cyborg",
+ "class.reboot.later": "Choose later",
+ "class.reboot.dragon.d": "N transform, M breath",
+ "class.reboot.cyborg.d": "Skills, armor, portal",
+ "msg.reboot.cyborgonly": "Cyborg ability",
+ "skill.reboot.ice0": "Spear",
+ "skill.reboot.ice1": "Dash",
+ "skill.reboot.ice2": "Nova",
+ "skill.reboot.ice3": "Skin"
 }

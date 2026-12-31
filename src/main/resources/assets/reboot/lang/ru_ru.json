@@ -73,5 +73,19 @@
  "block.reboot.ghost_bricks": "Призрачный блок: кирпичи",
  "block.reboot.ghost_dirt": "Призрачный блок: земля",
  "block.reboot.ghost_quartz": "Призрачный блок: кварц",
- "block.reboot.ghost_glass": "Призрачный блок: стекло"
+ "block.reboot.ghost_glass": "Призрачный блок: стекло",
+ "key.reboot.dragon": "Ледяной дракон",
+ "key.reboot.breath": "Ледяное дыхание",
+ "hud.reboot.dragon": "Ледяной дракон: %s с  |  M — дыхание, 2× пробел — полёт",
+ "screen.reboot.class": "ВЫБЕРИ КЛАСС",
+ "class.reboot.dragon": "Ледяной дракон",
+ "class.reboot.cyborg": "Киборг",
+ "class.reboot.later": "Выбрать позже",
+ "class.reboot.dragon.d": "N превращение, M дыхание",
+ "class.reboot.cyborg.d": "Скилы, броня, портал",
+ "msg.reboot.cyborgonly": "Это способность киборга",
+ "skill.reboot.ice0": "Копьё",
+ "skill.reboot.ice1": "Рывок",
+ "skill.reboot.ice2": "Холод",
+ "skill.reboot.ice3": "Броня"
 }

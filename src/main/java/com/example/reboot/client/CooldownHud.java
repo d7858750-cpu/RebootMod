@@ -80,6 +80,11 @@ public class CooldownHud {
         if (com.example.reboot.Gear.fullTitan(mc.player)) shown.add(5);
         if (com.example.reboot.Gear.fullCyber(mc.player)) shown.add(6);
         if (SkillScreen.learned(5)) shown.add(7);
+        boolean ice = (SkillScreen.mask & 0x100) != 0;
+        if (ice) { // класс дракона: четыре ледяных скила на тех же клавишах
+            shown.clear();
+            for (int i = 0; i < 4; i++) shown.add(i);
+        }
         int[] keyOf = {1, 2, 3, 4, 0, 5, 6, 0};
         for (int row = 0; row < shown.size(); row++, y += 24) {
             int id = shown.get(row);
@@ -100,7 +105,7 @@ public class CooldownHud {
             }
             String key = id == 7 ? SecretClient.key.getTranslatedKeyMessage().getString() : keys[keyOf[id]].getTranslatedKeyMessage().getString();
             g.drawCenteredString(mc.font, key.length() > 2 ? key.substring(0, 2) : key, x + 11, y + 7, main);
-            g.drawString(mc.font, Component.translatable("key.reboot." + NAMES[id]), x + 22, y + 5,
+            g.drawString(mc.font, Component.translatable(ice ? "skill.reboot.ice" + id : "key.reboot." + NAMES[id]), x + 22, y + 5,
                     ready ? (violet ? 0xFFE6CCFF : 0xFFCDF3FF) : (violet ? 0xFF8A64B0 : 0xFF5A86B0));
             if (!ready) {
                 String sec = String.valueOf((left[id] + 19) / 20);

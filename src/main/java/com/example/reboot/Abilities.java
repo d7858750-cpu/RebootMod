@@ -74,6 +74,10 @@ public class Abilities {
 
     private static void cast(ServerPlayer p, int id) {
         if (id < 0 || id >= COOLDOWN.length || id == 4 || !p.isAlive() || p.isSpectator()) return;
+        if (Skills.isClass(p, "dragon")) { // у дракона на этих клавишах ледяные скилы
+            IceSkills.cast(p, id);
+            return;
+        }
         if (!Skills.allowed(p, id)) return;
         long now = p.level().getGameTime();
         long[] ready = READY.computeIfAbsent(p.getUUID(), k -> new long[COOLDOWN.length]);

@@ -18,11 +18,16 @@ public class RebootClient implements ClientModInitializer {
         CyberArmor.init();
         Dome.init();
         Effects.init();
+        DragonClient.init();
         SecretClient.init();
         GunRenderer.init();
         EnergyWeapons.init();
         ClientPlayNetworking.registerGlobalReceiver(com.example.reboot.Skills.Sync.TYPE,
-                (m, ctx) -> SkillScreen.mask = m.mask());
+                (m, ctx) -> {
+                    SkillScreen.mask = m.mask();
+                    ClassScreen.needed = (m.mask() & 0x300) == 0;
+                });
+        ClassScreen.init();
         KeyMapping menu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.reboot.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "category.reboot"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
