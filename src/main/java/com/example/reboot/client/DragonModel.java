@@ -101,7 +101,7 @@ public class DragonModel {
                 // нормаль грани по диагоналям, чтобы освещение давало объём
                 org.joml.Vector3f n = new org.joml.Vector3f(q[10] - q[0], q[11] - q[1], q[12] - q[2])
                         .cross(q[15] - q[5], q[16] - q[6], q[17] - q[7]).normalize();
-                if (!n.isFinite()) n.set(0, 1, 0);
+                if (!Float.isFinite(n.x + n.y + n.z)) n.set(0, 1, 0);
                 for (int i = 0; i < 20; i += 5) {
                     out.addVertex(matrix, q[i], q[i + 1], q[i + 2]).setColor(255, 255, 255, 255)
                             .setUv(q[i + 3], q[i + 4]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(glow)

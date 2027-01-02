@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 public class ClassScreen extends Screen {
     public static boolean needed, later;
 
-    public static void init() {
+    public static void register() {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { needed = false; later = false; });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (needed && !later && mc.player != null && mc.screen == null) mc.setScreen(new ClassScreen());

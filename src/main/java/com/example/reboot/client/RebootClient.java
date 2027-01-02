@@ -27,7 +27,7 @@ public class RebootClient implements ClientModInitializer {
                     SkillScreen.mask = m.mask();
                     ClassScreen.needed = (m.mask() & 0x300) == 0;
                 });
-        ClassScreen.init();
+        ClassScreen.register();
         KeyMapping menu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.reboot.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "category.reboot"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
