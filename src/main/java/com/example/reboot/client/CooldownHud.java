@@ -12,8 +12,8 @@ import net.minecraft.network.chat.Component;
 import java.util.Arrays;
 
 public class CooldownHud {
-    private static final int[] left = new int[8];
-    private static final int[] total = new int[8];
+    private static final int[] left = new int[12];
+    private static final int[] total = new int[12];
     private static final String[] NAMES = {"lag", "rollback", "glitch", "hack", "phantom", "shield", "clones", "portal"};
     private static final int[] ORDER = {4, 0, 1, 2, 3, 5};
     private static int flash, flashColor = 0x2090FF;
@@ -83,7 +83,8 @@ public class CooldownHud {
         boolean ice = (SkillScreen.mask & 0x100) != 0;
         if (ice) { // класс дракона: четыре ледяных скила на тех же клавишах
             shown.clear();
-            for (int i = 0; i < 4; i++) shown.add(i);
+            int base = DragonClient.transformed() ? 8 : 0;
+            for (int i = 0; i < 4; i++) shown.add(base + i);
         }
         int[] keyOf = {1, 2, 3, 4, 0, 5, 6, 0};
         for (int row = 0; row < shown.size(); row++, y += 24) {
@@ -103,7 +104,7 @@ public class CooldownHud {
                 main = 0xFF000000 | c[0] << 16 | c[1] << 8 | c[2];
                 dim = main;
             }
-            String key = id == 7 ? SecretClient.key.getTranslatedKeyMessage().getString() : keys[keyOf[id]].getTranslatedKeyMessage().getString();
+            String key = id == 7 ? SecretClient.key.getTranslatedKeyMessage().getString() : keys[keyOf[ice ? id % 8 : id]].getTranslatedKeyMessage().getString();
             g.drawCenteredString(mc.font, key.length() > 2 ? key.substring(0, 2) : key, x + 11, y + 7, main);
             g.drawString(mc.font, Component.translatable(ice ? "skill.reboot.ice" + id : "key.reboot." + NAMES[id]), x + 22, y + 5,
                     ready ? (violet ? 0xFFE6CCFF : 0xFFCDF3FF) : (violet ? 0xFF8A64B0 : 0xFF5A86B0));

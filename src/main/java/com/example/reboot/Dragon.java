@@ -41,6 +41,12 @@ public class Dragon {
     private static final Map<UUID, State> ACTIVE = new HashMap<>();
     private static final Map<UUID, Long> FORM_READY = new HashMap<>(), BREATH_READY = new HashMap<>();
 
+    private static final Map<UUID, Integer> MORPH = new HashMap<>(); // тики до превращения
+
+    static boolean active(ServerPlayer p) { return ACTIVE.containsKey(p.getUUID()); }
+
+    static boolean morphing(ServerPlayer p) { return MORPH.containsKey(p.getUUID()); }
+
     private static void broadcast(ServerPlayer p, int ticks, int breath) {
         for (ServerPlayer other : p.server.getPlayerList().getPlayers()) {
             ServerPlayNetworking.send(other, new Sync(p.getId(), ticks, breath));
@@ -59,14 +65,22 @@ public class Dragon {
     }
 
     public static void toggle(ServerPlayer p) {
+        if (MORPH.containsKey(p.getUUID())) return;
         if (ACTIVE.containsKey(p.getUUID())) { end(p); return; }
         if (!Skills.isClass(p, "dragon") || p.isSpectator() || wait(p, FORM_READY)) return;
+        // сначала вихрь и ледяной кокон, дракон появляется через 1.5 секунды
+        MORPH.put(p.getUUID(), 30);
+        effect(p, MobEffects.MOVEMENT_SLOWDOWN, 32, 6);
+        Fx.send(p.serverLevel(), 20, p.position(), p.position(), 1);
+        sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 2f, 0.6f);
+    }
+
+    private static void become(ServerPlayer p) {
         ACTIVE.put(p.getUUID(), new State());
         p.addTag("reboot.dragonfly");
         p.getAbilities().mayfly = true;
         p.onUpdateAbilities();
-        Fx.spawn(p.serverLevel(), p.position());
-        for (double r = 2; r <= 8; r += 2) Fx.ring(p.serverLevel(), p.position(), r, 0.3);
+        sound(p, SoundEvents.GLASS_BREAK, 1.5f, 0.5f);
         sound(p, SoundEvents.ENDER_DRAGON_GROWL, 1f, 1.5f);
         broadcast(p, 1200, 0);
     }
@@ -88,7 +102,7 @@ public class Dragon {
         p.removeEffect(MobEffects.DAMAGE_RESISTANCE);
         p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0));
         FORM_READY.put(p.getUUID(), (long) p.server.getTickCount() + 2400);
-        Fx.spawn(p.serverLevel(), p.position());
+        Fx.send(p.serverLevel(), 21, p.position().add(0, 1.5, 0), p.position(), 3);
         broadcast(p, 0, 0);
     }
 
@@ -125,17 +139,13 @@ public class Dragon {
                 m.hurt(p.damageSources().freeze(), 2);
                 effect(m, MobEffects.MOVEMENT_SLOWDOWN, 40, 2);
             }
-            Fx.ring(l, p.position(), 7, 0.2);
+            Fx.send(l, 22, p.position(), p.position(), 4);
             broadcast(p, s.ticks, s.breath);
         }
         if (s.breath > 0) {
             s.breath--;
             Vec3 look = p.getLookAngle(), mouth = p.getEyePosition().add(look.scale(3.5));
-            var random = p.getRandom();
-            for (int i = 0; i < 3; i++) {
-                Vec3 end = mouth.add(look.scale(12)).add(random.nextGaussian(), random.nextGaussian(), random.nextGaussian());
-                Fx.tracer(l, mouth, end, 1);
-            }
+            if (s.breath % 3 == 0) Fx.send(l, 19, mouth, mouth.add(look.scale(13)), 1);
             if (s.breath % 8 == 0) {
                 Set<Mob> hit = new HashSet<>();
                 for (int i = 1; i <= 6; i++) hit.addAll(enemies(l, mouth.add(look.scale(i * 2)), 2));
@@ -143,7 +153,7 @@ public class Dragon {
                     m.invulnerableTime = 0;
                     m.hurt(p.damageSources().playerAttack(p), 4);
                     effect(m, MobEffects.MOVEMENT_SLOWDOWN, 60, 6);
-                    Fx.burst(l, m.position());
+                    Fx.send(l, 14, m.position(), new Vec3(60, m.getBbWidth(), 0), m.getBbHeight());
                 }
             }
         }
@@ -153,6 +163,12 @@ public class Dragon {
         PayloadTypeRegistry.playS2C().register(Sync.TYPE, Sync.CODEC);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer p : List.copyOf(server.getPlayerList().getPlayers())) {
+                Integer wait = MORPH.get(p.getUUID());
+                if (wait != null) {
+                    if (!p.isAlive()) MORPH.remove(p.getUUID());
+                    else if (wait <= 1) { MORPH.remove(p.getUUID()); become(p); }
+                    else MORPH.put(p.getUUID(), wait - 1);
+                }
                 State s = ACTIVE.get(p.getUUID());
                 if (s != null) tick(p, s);
             }
@@ -160,11 +176,12 @@ public class Dragon {
         AttackEntityCallback.EVENT.register((player, level, hand, target, hit) -> {
             if (player instanceof ServerPlayer p && ACTIVE.containsKey(p.getUUID()) && target instanceof LivingEntity e) {
                 effect(e, MobEffects.MOVEMENT_SLOWDOWN, 40, 4);
-                Fx.ring(p.serverLevel(), e.position(), 1.5, 0.8);
+                Fx.send(p.serverLevel(), 21, e.position().add(0, 1, 0), e.position(), 1);
             }
             return InteractionResult.PASS;
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            MORPH.remove(handler.player.getUUID());
             if (ACTIVE.remove(handler.player.getUUID()) != null) land(handler.player);
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {

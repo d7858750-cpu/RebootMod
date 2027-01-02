@@ -23,12 +23,16 @@ public class Effects {
     private static int red, green, blue;
 
     public static void init() {
-        ClientPlayNetworking.registerGlobalReceiver(FxMsg.TYPE, (msg, context) -> LIVE.add(new Fx(msg)));
+        ClientPlayNetworking.registerGlobalReceiver(FxMsg.TYPE, (msg, context) -> {
+            if (msg.kind() >= 10) IceFx.add(msg);
+            else LIVE.add(new Fx(msg));
+        });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.level == null) LIVE.clear();
             else if (!mc.isPaused()) LIVE.removeIf(f -> ++f.age >= f.life);
         });
         WorldRenderEvents.AFTER_ENTITIES.register(Effects::render);
+        IceFx.register();
     }
 
     // плавный перелив от голубого к белому

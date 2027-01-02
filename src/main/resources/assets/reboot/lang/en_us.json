@@ -84,8 +84,12 @@
  "class.reboot.dragon.d": "N transform, M breath",
  "class.reboot.cyborg.d": "Skills, armor, portal",
  "msg.reboot.cyborgonly": "Cyborg ability",
- "skill.reboot.ice0": "Spear",
- "skill.reboot.ice1": "Dash",
- "skill.reboot.ice2": "Nova",
- "skill.reboot.ice3": "Skin"
+ "skill.reboot.ice0": "Lance",
+ "skill.reboot.ice1": "Path",
+ "skill.reboot.ice2": "Thorns",
+ "skill.reboot.ice3": "Shell",
+ "skill.reboot.ice8": "Hail",
+ "skill.reboot.ice9": "Dive",
+ "skill.reboot.ice10": "Gust",
+ "skill.reboot.ice11": "Zero"
 }

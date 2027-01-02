@@ -9,7 +9,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
 public class Fx {
-    private static void send(ServerLevel l, int kind, Vec3 a, Vec3 b, double size) {
+    static void send(ServerLevel l, int kind, Vec3 a, Vec3 b, double size) {
         for (ServerPlayer p : l.players()) {
             if (p.position().distanceToSqr(a) < 64 * 64) {
                 ServerPlayNetworking.send(p, new FxMsg(kind, a, b, (float) size));

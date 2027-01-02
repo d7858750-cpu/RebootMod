@@ -53,20 +53,46 @@ public class DragonModel {
         }
     }
 
-    // age — время, fly — 0..1 полёт, walk/speed — ходьба, attack и breath — 0..1, land — 0..1
-    record Pose(float age, float fly, float walk, float speed, float attack, float breath, float land) {
+    // phase — фаза взмаха, glide — планирование, intro — 0..1 раскрытие после превращения
+    record Pose(float age, float fly, float phase, float glide, float intro, float attack, float breath, float land) {
+        // взмах вниз быстрее, чем вверх
+        static float beat(float p) { return (float) Math.sin(p + 0.55 * Math.sin(p)); }
+
+        float wrap() {
+            float t = Math.max(0, Math.min(1, (intro - 0.2f) / 0.45f));
+            return 1 - t * t * (3 - 2 * t);
+        }
+
+        float roar() {
+            return intro > 0.5f && intro < 1 ? (float) Math.sin(Math.PI * (intro - 0.5) / 0.5) : 0;
+        }
+
         float[] angles(String bone) {
             float x = 0, y = 0, z = 0;
             float side = bone.contains("R") ? -1 : 1;
-            float idle = (float) Math.sin(age * 0.08), flap = (float) Math.sin(age * 0.24);
+            float idle = (float) Math.sin(age * 0.08);
+            float power = fly * (1 - glide), f = beat(phase), g = beat(phase - 1.1f);
+            float fold = Math.max(0, (float) Math.cos(phase)); // на подъёме кончик крыла подгибается
             switch (bone) {
-                case "neck" -> x = idle * 4 - land * 20 - breath * 12 - attack * 30;
-                case "head" -> x = idle * 3 + breath * 8;
-                case "jaw" -> x = -breath * 32 - attack * 20;
-                case "wingL", "wingR" -> z = side * (fly * flap * 24 + (1 - fly) * (idle * 3 - 6) + land * 20);
-                case "wingL2", "wingR2" -> z = side * (fly * (float) Math.sin(age * 0.24 - 1) * 18 - (1 - fly) * 28);
+                case "wingL", "wingR" -> {
+                    z = side * (power * (f * 36 + 4) + fly * glide * (10 + (float) Math.sin(age * 0.6) * 2)
+                            + (1 - fly) * (idle * 3 - 6) + land * 24 + wrap() * 20);
+                    x = power * (float) Math.cos(phase) * 14;
+                    y = side * (power * f * -6 - fly * glide * 8 + wrap() * 75);
+                }
+                case "wingL2", "wingR2" -> {
+                    z = side * (power * (g * 28 - fold * 18) + fly * glide * 6 - (1 - fly) * 28 - wrap() * 70);
+                    y = side * (power * fold * 14 + wrap() * 40);
+                }
+                case "neck" -> x = idle * 4 - power * f * 7 - land * 20 - breath * 12 - attack * 30 + roar() * 30;
+                case "head" -> x = idle * 3 + power * f * 6 + breath * 8 + roar() * 14;
+                case "jaw" -> x = -breath * 32 - attack * 20 - roar() * 42;
                 default -> {
-                    if (bone.startsWith("tail")) y = (float) Math.sin(age * 0.11 - bone.charAt(4) * 0.8) * 8;
+                    if (bone.startsWith("tail")) { // волна бежит от корпуса к кончику
+                        int i = bone.charAt(4) - '0';
+                        x = fly * beat(phase - i * 0.9f) * 9 * (1 - glide * 0.7f) + wrap() * 20;
+                        y = (float) Math.sin(age * 0.11 - i * 0.8) * (9 - fly * 4);
+                    }
                 }
             }
             return new float[]{x, y, z};
@@ -77,7 +103,9 @@ public class DragonModel {
         if (root == null) load();
         stack.pushPose();
         // без ног: парит и слегка покачивается
-        stack.translate(0, 1.5f + 0.35f - 0.08f * (float) Math.sin(pose.age() * 0.1), 0);
+        float bob = pose.fly() * (1 - pose.glide()) * Pose.beat(pose.phase()) * 0.22f
+                + (float) Math.sin(pose.age() * 0.1) * 0.08f;
+        stack.translate(0, 1.85f + bob, 0);
         stack.scale(1 / 16f, -1 / 16f, 1 / 16f); // сетка задана в пикселях, ось Y вверх
         draw(root, stack, buffers, light, pose);
         stack.popPose();

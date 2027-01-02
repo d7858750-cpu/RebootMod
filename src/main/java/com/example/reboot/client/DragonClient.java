@@ -21,9 +21,17 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class DragonClient {
-    private static final class State { int ticks, breath, age, land; float fly, lastFly; }
+    private static final class State {
+        int ticks, breath, age, land;
+        float fly, lastFly, phase, lastPhase, glide, pitch, lastPitch, roll, lastRoll, yaw;
+    }
     private static final Map<Integer, State> DRAGONS = new HashMap<>();
     private static CameraType before;
+
+    public static boolean transformed() {
+        var p = Minecraft.getInstance().player;
+        return p != null && DRAGONS.containsKey(p.getId());
+    }
 
     public static void init() {
         KeyMapping form = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.reboot.dragon", GLFW.GLFW_KEY_N, "category.reboot"));
@@ -59,6 +67,18 @@ public class DragonClient {
                 s.lastFly = s.fly;
                 if (!air && s.fly > 0.8f) s.land = 10; // анимация приземления
                 s.fly = Mth.clamp(s.fly + (air ? 0.15f : -0.3f), 0, 1);
+                // подъём — частые взмахи, спуск — планирование, поворот — крен
+                float vy = (float) (e.getY() - e.yOld);
+                float speed = (float) Math.hypot(e.getX() - e.xOld, e.getZ() - e.zOld);
+                s.glide += ((air && (vy < -0.1f || speed > 0.7f) ? 1 : 0) - s.glide) * 0.1f;
+                s.lastPhase = s.phase;
+                s.phase += (0.24f + Math.max(0, vy) * 0.5f) * (1 - 0.8f * s.glide);
+                s.lastPitch = s.pitch;
+                s.pitch += ((air ? Mth.clamp(vy * 55 - speed * 8, -35, 35) : 0) - s.pitch) * 0.15f;
+                float turn = Mth.wrapDegrees(e.getYRot() - s.yaw);
+                s.yaw = e.getYRot();
+                s.lastRoll = s.roll;
+                s.roll += ((air ? Mth.clamp(turn * 4, -40, 40) : 0) - s.roll) * 0.12f;
             });
         });
         HudRenderCallback.EVENT.register((g, delta) -> {
@@ -78,17 +98,21 @@ public class DragonClient {
         State s = DRAGONS.get(player.getId());
         if (s == null) return false;
         float age = s.age + partial;
-        float grow = Math.min(1f, age / 30f);
-        float scale = 1.15f * (0.15f + 0.85f * grow);
+        float intro = Math.min(1f, age / 40f);
+        float pop = 1 - (float) Math.pow(1 - Math.min(1f, age / 16f), 3);
+        float scale = 1.15f * (0.35f + 0.65f * pop);
+        float fly = Mth.lerp(partial, s.lastFly, s.fly);
         pose.pushPose();
-        pose.mulPose(Axis.YP.rotationDegrees(180 - Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot)
-                + (1 - grow) * 720)); // закрутка при превращении
+        pose.mulPose(Axis.YP.rotationDegrees(180 - Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot)));
+        pose.translate(0, 1.4 + (1 - intro) * 1.2, 0); // опускается сверху и раскрывается
+        pose.mulPose(Axis.XP.rotationDegrees(Mth.lerp(partial, s.lastPitch, s.pitch)));
+        pose.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partial, s.lastRoll, s.roll)));
+        pose.translate(0, -1.4, 0);
         pose.scale(-scale, -scale, scale);
         pose.translate(0, -1.5, 0);
-        float breath = Math.min(1f, s.breath / 8f);
-        DragonModel.render(pose, buffers, light, new DragonModel.Pose(age, Mth.lerp(partial, s.lastFly, s.fly),
-                player.walkAnimation.position(partial), player.walkAnimation.speed(partial),
-                Mth.sin(player.getAttackAnim(partial) * Mth.PI), breath, s.land / 10f));
+        DragonModel.render(pose, buffers, light, new DragonModel.Pose(age, fly,
+                Mth.lerp(partial, s.lastPhase, s.phase), s.glide, intro,
+                Mth.sin(player.getAttackAnim(partial) * Mth.PI), Math.min(1f, s.breath / 8f), s.land / 10f));
         pose.popPose();
         return true;
     }

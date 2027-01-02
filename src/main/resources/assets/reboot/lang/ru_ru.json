@@ -85,7 +85,11 @@
  "class.reboot.cyborg.d": "Скилы, броня, портал",
  "msg.reboot.cyborgonly": "Это способность киборга",
  "skill.reboot.ice0": "Копьё",
- "skill.reboot.ice1": "Рывок",
- "skill.reboot.ice2": "Холод",
- "skill.reboot.ice3": "Броня"
+ "skill.reboot.ice1": "Путь",
+ "skill.reboot.ice2": "Шипы",
+ "skill.reboot.ice3": "Панцирь",
+ "skill.reboot.ice8": "Град",
+ "skill.reboot.ice9": "Пике",
+ "skill.reboot.ice10": "Вихрь",
+ "skill.reboot.ice11": "Ноль"
 }
